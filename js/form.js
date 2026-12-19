@@ -7,27 +7,39 @@
   const button = form.querySelector('[type="submit"]');
   const label = button ? button.textContent : "";
 
-  const setStatus = (text) => { if (status) status.textContent = text; };
+  // state: "info" mientras envía, "error" si falla; el color sale de los tokens del tema
+  const setStatus = (text, state = "info") => {
+    if (!status) return;
+    status.textContent = text;
+    status.dataset.state = text ? state : "";
+  };
+
+  const setBusy = (busy) => {
+    if (!button) return;
+    button.disabled = busy;
+    button.textContent = busy ? "Enviando…" : label;
+    form.setAttribute("aria-busy", String(busy));
+  };
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!form.checkValidity()) {
       form.reportValidity();
-      setStatus("Revisa los campos obligatorios antes de enviar.");
+      setStatus("Revisa los campos obligatorios antes de enviar.", "error");
       return;
     }
 
-    // Casilla oculta anti-spam: las personas no la ven, los bots la marcan.
+    // Casilla oculta anti-spam: las personas no la ven, los bots la marcan
     if (form.querySelector('input[name="botcheck"]')?.checked) {
-      setStatus("No se pudo procesar el envío. Inténtalo de nuevo.");
+      setStatus("No se pudo procesar el envío. Inténtalo de nuevo.", "error");
       return;
     }
 
     const data = new FormData(form);
     data.delete("redirect");
 
-    if (button) { button.disabled = true; button.textContent = "Enviando…"; }
+    setBusy(true);
     setStatus("Enviando tu mensaje…");
 
     try {
@@ -44,8 +56,8 @@
       }
       throw new Error(result.message || "Error de envío");
     } catch (error) {
-      setStatus("No se pudo enviar tu mensaje. Revisa tu conexión e inténtalo de nuevo.");
-      if (button) { button.disabled = false; button.textContent = label; }
+      setStatus("No se pudo enviar tu mensaje. Revisa tu conexión e inténtalo de nuevo.", "error");
+      setBusy(false);
     }
   });
 

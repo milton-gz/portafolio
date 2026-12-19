@@ -1,6 +1,8 @@
 /* Escritorios de habilidades */
 (() => {
-  const B = "Básico", I = "Intermedio funcional";
+  const B = "Básico", I = "Intermedio";
+  // Tramos del medidor visual (de 3); el texto del nivel sigue siendo la fuente de verdad
+  const meter = { [B]: 1, [I]: 2 };
   const workspaces = {
     web: { title: "Desarrollo web", description: "Tecnologías que uso para construir interfaces accesibles y aplicaciones web funcionales.",
       skills: [["PHP", I, "php"], ["HTML5", I, "html"], ["CSS3", I, "css"], ["Tailwind CSS", B, "tailwind"]] },
@@ -49,7 +51,6 @@
   const manager = panel.closest(".window-manager");
   let timer;
 
-
   const render = (tab, animate = false) => {
     const ws = workspaces[tab.dataset.workspace];
     if (!ws) return;
@@ -73,8 +74,8 @@
     list.replaceChildren(...ws.skills.map(([name, level, icon]) => {
       const item = document.createElement("div");
       item.className = "skill-item";
-      const art = icons[icon].startsWith("img:") ? `<img src="${icons[icon].slice(4)}" alt="" width="28" height="28" loading="lazy">` : `<svg viewBox="0 0 24 24" focusable="false">${icons[icon]}</svg>`;
-      item.innerHTML = `<span class="skill-prompt" aria-hidden="true">${art}</span><span class="skill-info"><span class="skill-name"></span><span class="skill-level"></span></span>`;
+      const art = icons[icon].startsWith("img:") ? `<img src="${icons[icon].slice(4)}" alt="" width="28" height="28" loading="lazy" decoding="async">` : `<svg viewBox="0 0 24 24" focusable="false">${icons[icon]}</svg>`;
+      item.innerHTML = `<span class="skill-prompt" aria-hidden="true">${art}</span><span class="skill-info"><span class="skill-name"></span><span class="skill-meta"><span class="skill-meter" data-level="${meter[level] || 1}" aria-hidden="true"><i></i><i></i><i></i></span><span class="skill-level"></span></span></span>`;
       item.querySelector(".skill-name").textContent = name;
       item.querySelector(".skill-level").textContent = level;
       return item;

@@ -1,98 +1,81 @@
-/* Lógica de cambio de tema */
+/* Temas: panel de 4 modos, saludo según el modo y persistencia.
+   El tema inicial lo aplica el script en línea de index.html para evitar parpadeo. */
 (() => {
-  const themeClasses = ["theme-graphite", "theme-oled", "theme-paper", "theme-nature"];
+  // pair: tema del modo opuesto que se usa en el atajo del panel
+  const themes = {
+    "theme-phosphor": { mode: "dark", pair: "theme-bruma", color: "#0a0f0b" },
+    "theme-neon": { mode: "dark", pair: "theme-arena", color: "#150a20" },
+    "theme-arena": { mode: "light", pair: "theme-neon", color: "#e9dfd0" },
+    "theme-bruma": { mode: "light", pair: "theme-phosphor", color: "#dbe1e2" }
+  };
+  const greetings = { dark: "Buenas noches", light: "Buenos días" };
+  const names = Object.keys(themes);
+  const fallback = "theme-phosphor";
   const storageKey = "miltong-theme";
+
   const body = document.body;
-  const selector = document.querySelector("#theme-select");
-  const toggle = document.querySelector(".theme-toggle");
+  const button = document.querySelector(".theme-button");
+  const panel = document.querySelector("#theme-panel");
+  const greeting = document.querySelector("[data-theme-greeting]");
+  const quick = document.querySelector("[data-theme-quick]");
+  const quickLabel = document.querySelector("[data-theme-quick-label]");
+  const radios = [...document.querySelectorAll('input[name="theme"]')];
+  const metaColor = document.querySelector('meta[name="theme-color"]');
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const applyTheme = (theme, persist = true) => {
-    const selectedTheme = themeClasses.includes(theme) ? theme : "theme-graphite";
-    body.classList.remove(...themeClasses);
-    body.classList.add(selectedTheme);
+  const current = () => names.find((n) => body.classList.contains(n)) || fallback;
 
-    if (selector) selector.value = selectedTheme;
-    if (persist) localStorage.setItem(storageKey, selectedTheme);
+  const paint = (theme) => {
+    const { mode, pair, color } = themes[theme];
+    body.classList.remove(...names);
+    body.classList.add(theme);
+    radios.forEach((r) => { r.checked = r.value === theme; });
+    if (metaColor) metaColor.content = color;
+    if (greeting) greeting.textContent = greetings[mode];
+    if (quickLabel) quickLabel.textContent = themes[pair].mode === "light" ? "Cambiar a modo claro" : "Cambiar a modo oscuro";
   };
 
-  let savedTheme = "theme-graphite";
-  try {
-    const storedTheme = localStorage.getItem(storageKey);
-    if (storedTheme && themeClasses.includes(storedTheme)) savedTheme = storedTheme;
-  } catch (error) {
-    console.warn("No se pudo leer la preferencia de tema.", error);
-  }
-  applyTheme(savedTheme, false);
-
-  selector?.addEventListener("change", () => {
-    try {
-      applyTheme(selector.value);
-    } catch (error) {
-      console.error("No se pudo guardar la preferencia de tema.", error);
-      applyTheme(selector.value, false);
+  // Cambio suave con View Transitions; sin soporte o con movimiento reducido, cambia al instante
+  const apply = (theme, persist = true) => {
+    const next = themes[theme] ? theme : fallback;
+    if (persist && next === current()) return;
+    if (persist && document.startViewTransition && !reduceMotion.matches) {
+      document.startViewTransition(() => paint(next));
+    } else {
+      paint(next);
     }
+    if (!persist) return;
+    try { localStorage.setItem(storageKey, next); } catch (e) { /* almacenamiento bloqueado: vale solo para esta visita :( */ }
+  };
+
+  apply(current(), false);
+
+  // Los radios dan navegación con flechas de forma nativa
+  radios.forEach((r) => r.addEventListener("change", () => { if (r.checked) apply(r.value); }));
+  quick?.addEventListener("click", () => apply(themes[current()].pair));
+
+  // Panel
+  const setPanel = (open, returnFocus = false) => {
+    if (!panel || !button) return;
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    if (open) (radios.find((r) => r.checked) || radios[0])?.focus();
+    else if (returnFocus) button.focus();
+  };
+
+  button?.addEventListener("click", () => setPanel(panel.hidden));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && panel && !panel.hidden) setPanel(false, true);
   });
 
-  toggle?.addEventListener("click", () => {
-    const currentTheme = themeClasses.find((theme) => body.classList.contains(theme)) || "theme-graphite";
-    const nextTheme = {
-      "theme-graphite": "theme-paper",
-      "theme-oled": "theme-nature",
-      "theme-paper": "theme-graphite",
-      "theme-nature": "theme-oled"
-    }[currentTheme];
-
-    try {
-      applyTheme(nextTheme);
-    } catch (error) {
-      console.error("No se pudo guardar la preferencia de tema.", error);
-      applyTheme(nextTheme, false);
-    }
+  document.addEventListener("click", (e) => {
+    if (panel && !panel.hidden && !e.target.closest(".theme-picker")) setPanel(false);
   });
 
-  /* Lógica del menú móvil */
-  const menuToggle = document.querySelector(".menu-toggle");
-  const navigation = document.querySelector("#primary-navigation");
-
-  menuToggle?.addEventListener("click", () => {
-    const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-    menuToggle.setAttribute("aria-expanded", String(!isOpen));
-    menuToggle.setAttribute("aria-label", isOpen ? "Abrir menú" : "Cerrar menú");
-    navigation?.classList.toggle("is-open", !isOpen);
-  });
-
-  navigation?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      navigation.classList.remove("is-open");
-      menuToggle?.setAttribute("aria-expanded", "false");
-      menuToggle?.setAttribute("aria-label", "Abrir menú");
-    });
-  });
-
-  /* Lógica de filtros de proyectos */
-  const filterButtons = document.querySelectorAll("[data-filter]");
-  const projectCards = document.querySelectorAll("[data-categories]");
-  const emptyMessage = document.querySelector("[data-projects-empty]");
-
-  filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const selectedFilter = button.dataset.filter;
-      let visibleCount = 0;
-
-      filterButtons.forEach((filterButton) => {
-        const isActive = filterButton === button;
-        filterButton.classList.toggle("is-active", isActive);
-        filterButton.setAttribute("aria-pressed", String(isActive));
-      });
-
-      projectCards.forEach((card) => {
-        const categories = (card.dataset.categories || "").split(/\s+/);
-        const isVisible = selectedFilter === "all" || categories.includes(selectedFilter);
-        card.hidden = !isVisible;
-        if (isVisible) visibleCount += 1;
-      });
-
-      if (emptyMessage) emptyMessage.hidden = visibleCount > 0;
-    });
+  // Al salir del panel con Tab se cierra (los clics fuera ya los cubre el listener de arriba)
+  panel?.addEventListener("focusout", (e) => {
+    const to = e.relatedTarget;
+    if (to && !panel.contains(to) && to !== button) setPanel(false);
   });
 })();
