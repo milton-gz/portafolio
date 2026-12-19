@@ -4,8 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Portafolio de Milton Gutiérrez, estudiante de Ingeniería en Sistemas y desarrollador web en El Salvador. PHP, MySQL y sistemas útiles.">
-  <meta name="theme-color" content="#0e1013">
+  <meta name="theme-color" content="#0a0f0b">
   <title>Milton Gutiérrez | Desarrollo web</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_SV">
+  <meta property="og:title" content="Milton Gutiérrez | Desarrollo web">
+  <meta property="og:description" content="Estudiante de Ingeniería en Sistemas y desarrollador web en El Salvador. PHP, MySQL y sistemas útiles.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0f0b'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' font-weight='700' text-anchor='middle' fill='%23e9f7ea'%3Em%3Ctspan fill='%23b6ff3b'%3E.%3C/tspan%3E%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -16,7 +22,9 @@
   <script src="js/form.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
-<body class="theme-graphite">
+<body class="theme-phosphor">
+  <!-- Aplica el tema guardado (o el del sistema) antes de pintar, para evitar el parpadeo -->
+  <script>try{var t=localStorage.getItem("miltong-theme");if(!/^theme-(phosphor|neon|arena|bruma)$/.test(t||""))t=matchMedia("(prefers-color-scheme: light)").matches?"theme-arena":"theme-phosphor";document.body.className=t}catch(e){}</script>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
   <header class="bar">
@@ -32,18 +40,28 @@
       <a href="#contacto">Contacto</a>
     </nav>
     <div class="theme-controls">
-      
-      <button class="icon-button theme-toggle" type="button" aria-label="Cambiar entre tema claro y oscuro" title="Cambiar modo claro u oscuro">
-        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
-      </button>
-      <label class="sr-only" for="theme-select">Esquema de color</label>
-      <select id="theme-select" class="theme-select">
-        <option value="theme-graphite">Grafito</option>
-        <option value="theme-oled">OLED</option>
-        <option value="theme-paper">Papel</option>
-        <option value="theme-nature">Naturaleza</option>
-      </select>
+      <div class="theme-picker">
+        <button class="theme-button" type="button" aria-expanded="false" aria-controls="theme-panel">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
+          <span class="theme-greeting" data-theme-greeting>Buenas noches</span>
+          <span class="sr-only">, elegir tema</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="theme-panel" class="theme-panel" hidden>
+          <fieldset>
+            <legend>Tema</legend>
+            <label class="theme-option"><input type="radio" name="theme" value="theme-phosphor"><span class="swatch theme-phosphor" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Fósforo<small>Oscuro · terminal</small></span></label>
+            <label class="theme-option"><input type="radio" name="theme" value="theme-neon"><span class="swatch theme-neon" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Neón<small>Oscuro · synthwave</small></span></label>
+            <label class="theme-option"><input type="radio" name="theme" value="theme-arena"><span class="swatch theme-arena" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Arena<small>Claro · atardecer</small></span></label>
+            <label class="theme-option"><input type="radio" name="theme" value="theme-bruma"><span class="swatch theme-bruma" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-name">Bruma<small>Claro · neblina</small></span></label>
+          </fieldset>
+          <button class="theme-quick" type="button" data-theme-quick>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16 3 12l4-4M3 12h13M17 8l4 4-4 4"/></svg>
+            <span data-theme-quick-label>Cambiar a modo claro</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -65,6 +83,7 @@
           </ul>
         </div>
 
+        <div class="term-wrap">
         <div class="term" role="img" aria-label="Terminal con resumen del perfil de Milton">
           <div class="term-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>milton@rtz: ~/portafolio</span></div>
           <div class="term-body">
@@ -78,8 +97,43 @@
             <p class="cmd"><span class="t-p">$</span> <span class="cursor" aria-hidden="true"></span></p>
           </div>
         </div>
+        <svg class="spin-badge" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <circle class="disc" cx="60" cy="60" r="58"/>
+          <g class="ring">
+            <path id="badge-circle" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" fill="none"/>
+            <text><textPath href="#badge-circle" textLength="280">Abierto a oportunidades · El Salvador ·</textPath></text>
+          </g>
+          <circle class="core" cx="60" cy="60" r="24"/>
+          <text class="core-text" x="60" y="66" text-anchor="middle">m.</text>
+        </svg>
+        </div>
       </div>
     </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>PHP</span>
+        <span>MySQL</span>
+        <span>SQL</span>
+        <span>HTML5</span>
+        <span>CSS3</span>
+        <span>Tailwind CSS</span>
+        <span>JavaScript</span>
+        <span>Python</span>
+        <span>Linux</span>
+        <span>Git</span>
+        <span>PHP</span>
+        <span>MySQL</span>
+        <span>SQL</span>
+        <span>HTML5</span>
+        <span>CSS3</span>
+        <span>Tailwind CSS</span>
+        <span>JavaScript</span>
+        <span>Python</span>
+        <span>Linux</span>
+        <span>Git</span>
+      </div>
+    </div>
 
     <section id="sobre-mi" class="section">
       <div class="wrap two">
