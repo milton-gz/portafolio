@@ -1,49 +1,91 @@
-/* Entorno de trabajo: usa las variables del tema activo */
+/* Entorno de trabajo: hereda los tokens del tema activo y cambia de acento por escritorio */
 .window-manager {
-  --wm-base:#4f8cff;
-  --wm:color-mix(in srgb,var(--wm-base) 70%,var(--ink));
-  display:grid; grid-template-columns:15.5rem 1fr; overflow:hidden;
-  border:1px solid var(--line); border-radius:1rem; background:var(--surface); box-shadow:var(--shadow);
+  --wm-base: #4f8cff;
+  --wm: color-mix(in srgb, var(--wm-base) 72%, var(--ink));
+  --wm-soft: color-mix(in srgb, var(--wm-base) 16%, transparent);
+  display: grid; grid-template-columns: 15.5rem 1fr; overflow: hidden;
+  border: var(--bw) solid var(--line-strong); border-radius: var(--radius-l);
+  background: var(--surface); box-shadow: var(--shadow);
 }
-.window-manager[data-workspace-theme="database"] { --wm-base:#27b5d6; }
-.window-manager[data-workspace-theme="programming"] { --wm-base:#e6a817; }
-.window-manager[data-workspace-theme="environment"] { --wm-base:#a06bff; }
-.window-manager[data-workspace-theme="design"] { --wm-base:#ec5f93; }
+.window-manager[data-workspace-theme="database"] { --wm-base: #27b5d6; }
+.window-manager[data-workspace-theme="programming"] { --wm-base: #e6a817; }
+.window-manager[data-workspace-theme="environment"] { --wm-base: #a06bff; }
+.window-manager[data-workspace-theme="design"] { --wm-base: #ec5f93; }
 
-.wm-tabs { display:flex; flex-direction:column; gap:.25rem; border-right:1px solid var(--line); background:var(--raised); padding:.8rem; }
-.workspace-tab { display:flex; align-items:center; gap:.75rem; border:0; border-radius:.65rem; background:none; color:var(--muted); padding:.8rem .8rem; text-align:left; font-size:.92rem; font-weight:500; cursor:pointer; transition:background .15s,color .15s; }
-.workspace-tab:hover { color:var(--ink); background:color-mix(in srgb,var(--ink) 6%,transparent); }
-.workspace-tab.is-active { background:var(--surface); color:var(--ink); box-shadow:inset 3px 0 0 var(--wm), 0 0 0 1px var(--line); }
-.workspace-number { display:grid; place-items:center; width:1.5rem; height:1.5rem; border-radius:.4rem; border:1px solid var(--line); font:500 .7rem "JetBrains Mono",monospace; }
-.workspace-tab.is-active .workspace-number { border-color:var(--wm); color:var(--wm); }
-
-.wm-content { min-width:0; padding:clamp(1.3rem,3vw,2rem); }
-.wm-content.is-switching { animation:wm-in .25s ease; }
-@keyframes wm-in { from { opacity:.3; transform:translateY(6px); } }
-.wm-path { margin:0; color:var(--muted); font:400 .72rem "JetBrains Mono",monospace; }
-.wm-path span { color:var(--wm); }
-.wm-title { margin:.5rem 0 0; font-size:1.7rem; font-weight:700; letter-spacing:-.03em; line-height:1.15; }
-.wm-description { max-width:36rem; margin:.5rem 0 0; color:var(--muted); font-size:.95rem; }
-
-.skill-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin-top:1.5rem; }
-.skill-item { display:grid; grid-template-columns:2.9rem minmax(0,1fr); align-items:center; gap:.9rem; border:1px solid var(--line); border-radius:.8rem; background:var(--raised); padding:.9rem 1rem; transition:border-color .15s; animation:wm-in .3s both; }
-.skill-item:hover { border-color:var(--wm); }
-.skill-prompt { display:grid; width:2.9rem; height:2.9rem; place-items:center; border:1px solid var(--line); border-radius:.75rem; background:var(--surface); color:var(--wm); }
-.skill-prompt svg { width:1.7rem; height:1.7rem; }
-.skill-info { display:flex; flex-direction:column; min-width:0; }
-.skill-name { color:var(--ink); font-weight:600; font-size:.95rem; overflow-wrap:anywhere; }
-.skill-level { color:var(--muted); font-size:.78rem; }
-
-@media (max-width:820px) {
-  .window-manager { grid-template-columns:1fr; }
-  .wm-tabs { flex-direction:row; overflow-x:auto; border-right:0; border-bottom:1px solid var(--line); scrollbar-width:none; }
-  .workspace-tab { flex:none; }
-  .workspace-tab.is-active { box-shadow:inset 0 -3px 0 var(--wm), 0 0 0 1px var(--line); }
-  .skill-grid { grid-template-columns:1fr; }
+/* Pestañas de escritorio */
+.wm-tabs { display: flex; flex-direction: column; gap: .3rem; border-right: var(--bw) solid var(--line-strong); background: var(--raised); padding: .8rem; }
+.workspace-tab {
+  display: flex; align-items: center; gap: .75rem; min-height: 2.9rem;
+  border: var(--bw) solid transparent; border-radius: var(--radius-m); background: none; color: var(--muted);
+  padding: .65rem .8rem; text-align: left; font-size: .94rem; font-weight: 500; cursor: pointer;
+  transition: background-color var(--dur-1), color var(--dur-1), border-color var(--dur-1);
 }
-@media (prefers-reduced-motion:reduce) { .wm-content.is-switching,.skill-item { animation:none; } }
+.workspace-tab:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.workspace-tab.is-active { border-color: var(--wm); background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: inset 4px 0 0 var(--wm); }
+.workspace-number {
+  display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex: none;
+  border: var(--bw) solid var(--line-strong); border-radius: .4rem; font: 600 .72rem var(--font-mono);
+  transition: border-color var(--dur-1), color var(--dur-1), background-color var(--dur-1);
+}
+.workspace-tab.is-active .workspace-number { border-color: var(--wm); background: var(--wm); color: var(--surface); }
 
-.skill-item { padding:1rem 1.1rem; }
-.skill-name { font-size:1rem; }
-.skill-level { margin-top:.1rem; }
-.skill-prompt img { display:block; width:1.75rem; height:1.75rem; }
+/* Panel */
+.wm-content { min-width: 0; padding: clamp(1.3rem, 3vw, 2.1rem); }
+.wm-content.is-switching { animation: wm-in var(--dur-2) var(--ease-out); }
+@keyframes wm-in { from { opacity: .3; translate: 0 6px; } }
+.wm-content .wm-path { margin: 0; color: var(--muted); font: 400 var(--step--2) var(--font-mono); }
+.wm-path span { color: var(--wm); font-weight: 600; }
+.wm-title { margin-top: .5rem; font-size: var(--step-2); font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.wm-content .wm-description { max-width: 36rem; margin-top: .5rem; color: var(--muted); font-size: .95rem; }
+
+/*
+  Tarjeta de habilidad en dos filas:
+  1) nombre completo (puede ocupar dos líneas sin cortarse)
+  2) medidor flexible + etiqueta de nivel que nunca se parte
+*/
+.skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .8rem; margin-top: 1.6rem; }
+.skill-item {
+  display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: 1rem;
+  border: var(--bw) solid var(--line-strong); border-radius: var(--radius-m); background: var(--raised); padding: .95rem 1.1rem;
+  transition: border-color var(--dur-1), transform var(--dur-2) var(--ease-out);
+  animation: wm-in var(--dur-2) var(--ease-out) both;
+}
+.skill-item:nth-child(2) { animation-delay: 40ms; }
+.skill-item:nth-child(3) { animation-delay: 80ms; }
+.skill-item:nth-child(4) { animation-delay: 120ms; }
+.skill-item:nth-child(5) { animation-delay: 160ms; }
+.skill-item:hover { border-color: var(--wm); transform: translateY(-2px); }
+.skill-prompt { display: grid; width: 3rem; height: 3rem; place-items: center; border: var(--bw) solid var(--line); border-radius: var(--radius-m); background: var(--surface); color: var(--wm); }
+.skill-prompt svg, .skill-prompt img { width: 1.75rem; height: 1.75rem; }
+.skill-info { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+.skill-name { color: var(--ink); font-weight: 600; font-size: 1rem; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+.skill-meta { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.skill-meter { display: flex; flex: 1 1 auto; gap: .25rem; min-width: 3.5rem; max-width: 7.5rem; }
+.skill-meter i { flex: 1; height: .35rem; border-radius: 2px; background: color-mix(in srgb, var(--line-strong) 45%, transparent); }
+.skill-meter[data-level="1"] i:nth-child(-n+1),
+.skill-meter[data-level="2"] i:nth-child(-n+2),
+.skill-meter[data-level="3"] i { background: var(--wm); }
+.skill-level { flex: none; white-space: nowrap; color: var(--muted); font: 500 var(--step--2)/1 var(--font-mono); letter-spacing: .02em; }
+
+/* Móvil: pestañas horizontales con scroll y desvanecido en los bordes */
+@media (max-width: 820px) {
+  .window-manager { grid-template-columns: 1fr; }
+  .wm-tabs {
+    flex-direction: row; overflow-x: auto; scroll-snap-type: x proximity;
+    border-right: 0; border-bottom: var(--bw) solid var(--line-strong); scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 .8rem, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 .8rem, #000 calc(100% - 2rem), transparent);
+  }
+  .wm-tabs::-webkit-scrollbar { display: none; }
+  .workspace-tab { flex: none; scroll-snap-align: start; }
+  .workspace-tab.is-active { box-shadow: inset 0 -4px 0 var(--wm); }
+}
+@media (max-width: 380px) {
+  .skill-item { grid-template-columns: 2.6rem minmax(0, 1fr); gap: .8rem; padding: .9rem; }
+  .skill-prompt { width: 2.6rem; height: 2.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-content.is-switching, .skill-item { animation: none; }
+  .skill-item:hover { transform: none; }
+}
